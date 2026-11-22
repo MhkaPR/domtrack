@@ -17,6 +17,7 @@ class TracerConfig:
         default_factory=lambda: {"width": 1440, "height": 900}
     )
     headless: bool = False
+    browser_cdp_url: str | None = None
     goto_timeout_ms: int = 360_000
     wait_until: str = "domcontentloaded"
 

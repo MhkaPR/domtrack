@@ -1,0 +1,64 @@
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server"]
+    volumes:
+      - domtrack_demo_redis:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - demo_internal
+
+  demo:
+    build:
+      context: ..
+      dockerfile: demo/Dockerfile
+    environment:
+      DOMTRACK_REDIS_URL: redis://redis:6379/0
+      DOMTRACK_BROWSER_CDP_URL: ${DOMTRACK_BROWSER_CDP_URL:-ws://browser:3000?token=${BROWSER_TOKEN}}
+      DJANGO_SETTINGS_MODULE: domtrack.demo.config.settings
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-127.0.0.1,localhost,demo}
+      DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:8501,http://127.0.0.1:8501}
+      DJANGO_COOKIE_SECURE: ${DJANGO_COOKIE_SECURE:-0}
+      DJANGO_DB_PATH: /app/data/db.sqlite3
+    ports:
+      - "127.0.0.1:${DOMTRACK_DEMO_PORT:-8501}:8501"
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    volumes:
+      - domtrack_demo_data:/app/data
+    networks:
+      - demo_internal
+      - shared_net
+
+  worker:
+    build:
+      context: ..
+      dockerfile: demo/Dockerfile
+    command: ["domtrack-demo-worker"]
+    environment:
+      DOMTRACK_REDIS_URL: redis://redis:6379/0
+      DOMTRACK_BROWSER_CDP_URL: ${DOMTRACK_BROWSER_CDP_URL:-ws://browser:3000?token=${BROWSER_TOKEN}}
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - demo_internal
+      - shared_net
+
+volumes:
+  domtrack_demo_redis:
+  domtrack_demo_data:
+
+networks:
+  demo_internal:
+  shared_net:
+    external: true

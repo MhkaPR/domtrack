@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>domtrack · table explorer</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--panel:#121a2e;--line:#26334e;--muted:#94a3b8;--ink:#e7edf8;--accent:#62e6bb;--blue:#a1b6ff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#162541 0,transparent 40%),var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:48px 24px 80px}.eyebrow{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}h1{font-size:clamp(34px,6vw,62px);line-height:1.03;letter-spacing:-.05em;margin:14px 0}p{color:var(--muted)}.layout{display:grid;grid-template-columns:340px 1fr;gap:20px;margin-top:32px}.panel,.result{min-width:0;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 20px 60px #0002}.panel h2{font-size:16px;margin:0 0 15px}.field{margin:0 0 14px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.field input,.field textarea,.field select{width:100%;padding:11px 12px;background:#0b1222;border:1px solid var(--line);border-radius:9px;color:var(--ink);font:inherit}.field textarea{min-height:142px;resize:vertical;font:12px/1.5 ui-monospace,monospace}.checks{display:grid;gap:9px;margin:14px 0;color:var(--muted);font-size:13px}.checks label{display:flex;align-items:center;gap:8px}.checks input{accent-color:var(--accent)}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}button{border:0;border-radius:10px;padding:12px 16px;background:var(--accent);color:#071711;font-weight:750;font-size:14px;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.hint{font-size:12px;color:var(--muted)}.status{margin:14px 0;color:var(--blue);white-space:pre-wrap}.result h2{margin:0}.empty{padding:50px 15px;text-align:center;color:var(--muted)}.table-card{min-width:0;border:1px solid var(--line);border-radius:12px;margin-top:14px;overflow:hidden}.table-head{padding:14px 16px;background:#17223a;display:flex;justify-content:space-between;align-items:center;gap:10px}.table-head strong{font-size:14px}.table-head span{color:var(--muted);font-size:12px}.table-scroll{width:100%;max-width:100%;overflow-x:auto;overflow-y:auto;max-height:440px}table{width:max-content;min-width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #202d45;vertical-align:top;max-width:300px;overflow-wrap:anywhere}th{position:sticky;top:0;background:#10182a;color:var(--blue);z-index:1}.cleaned{margin-top:18px}.cleaned pre{overflow:auto;max-height:500px;background:#0b1222;border-radius:10px;padding:14px;color:#cde9df}.tag{display:inline-block;border:1px solid #2e705e;background:#103329;color:var(--accent);padding:2px 8px;border-radius:99px;font-size:11px;margin-left:8px}@media(max-width:850px){.layout{grid-template-columns:1fr}main{padding:30px 16px}}
+    .result-tools{display:flex;gap:10px;margin-top:14px}.result-tools input{flex:1;min-width:0;padding:10px 12px;background:#0b1222;border:1px solid var(--line);border-radius:9px;color:var(--ink);font:inherit}.table-head label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;white-space:nowrap}.table-head input{accent-color:var(--accent)}.fullscreen-table{padding:7px 10px;background:transparent;border:1px solid #3c506e;color:var(--ink);font-size:12px}.table-card:fullscreen{display:flex;flex-direction:column;width:100vw;height:100vh;margin:0;border:0;border-radius:0;background:var(--bg)}.table-card:fullscreen .table-head{position:sticky;top:0;z-index:2}.table-card:fullscreen .table-scroll{width:100%;max-width:100%;flex:1;max-height:none;overflow:auto}.table-card:fullscreen table{font-size:15px}
+    @media(max-width:600px){main{padding:24px 12px 48px}.layout{gap:14px;margin-top:22px}.panel,.result{padding:15px;border-radius:14px}.two{gap:8px}.panel h2{margin-bottom:12px}.field input,.field textarea,.field select{padding:10px;font-size:16px}.field textarea{font-size:12px}.panel form>button{width:100%}.result>div:first-child{align-items:flex-start!important;flex-wrap:wrap}.result>div:first-child h2{font-size:18px}.result>div:first-child #summary{width:100%;text-align:left}.result-tools{flex-wrap:wrap}.result-tools input{flex-basis:100%}.result-tools .hint{width:100%}.table-head{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}.table-head strong,.table-head span{grid-column:1/-1;min-width:0;overflow-wrap:anywhere}.table-head label{justify-content:flex-start}.table-head button{width:100%;padding:9px 6px;font-size:12px}.cleaned pre{font-size:12px}}
+  </style>
+</head>
+<body><main>
+  <div class="eyebrow">DOM capture → table discovery → clean data</div>
+  <h1>Find the tables<br>hiding in any page.</h1>
+  <p>Capture a URL, inspect the repeated data domtrack found, filter rows by price, then optionally map them to your own schema with your API key.</p>
+  <div class="layout">
+    <section class="panel">
+      <h2>Capture a page</h2>
+        <form id="form">
+        {% csrf_token %}
+        <div class="field"><label for="url">Page URL</label><input id="url" type="url" placeholder="https://shop.example/products" required></div>
+        <div class="field"><label for="duration">Capture seconds (max 120)</label><input id="duration" type="number" min="1" max="120" value="15"></div>
+        <div class="two"><div class="field"><label for="min-rows">Minimum rows</label><input id="min-rows" type="number" min="1" value="3"></div><div class="field"><label for="min-cols">Minimum columns</label><input id="min-cols" type="number" min="1" value="2"></div></div>
+        <div class="checks"><label><input id="price-only" type="checkbox"> Show price-bearing tables only</label></div>
+        <h2 style="margin-top:24px">Optional BYOK schema extraction</h2>
+        <p class="hint">With cleaning enabled, your key stays in Redis with the job and result for up to one hour after completion.</p>
+        <div class="field"><label for="api-key">API key</label><input id="api-key" type="password" autocomplete="off" placeholder="sk-…"></div>
+        <div class="field"><label for="base-url">OpenAI-compatible API base</label><input id="base-url" type="url" value="https://api.openai.com/v1"></div>
+        <div class="field"><label for="model">Model</label><input id="model" value="gpt-4o-mini"></div>
+        <div class="field"><label for="schema">JSON Schema for each cleaned row</label><textarea id="schema" spellcheck="false" placeholder='{"type":"object","properties":{"title":{"type":"string"},"price":{"type":"number"}},"required":["title","price"]}'></textarea></div>
+        <button id="submit" type="submit">Capture &amp; discover tables</button>
+      </form>
+      <div id="status" class="status" role="status"></div>
+    </section>
+    <section class="result"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Discovered data</h2><span id="summary" class="hint"></span>{% if user.is_staff %}<a class="admin-link" href="/admin/">Manage users</a>{% endif %}<button id="logout" type="button" class="fullscreen-table">Sign out</button></div><div id="output" class="empty">Paste a URL to start. Tables are extracted from the captured DOM trace.</div></section>
+  </div>
+</main>
+<script>
+const form = document.querySelector('#form');
+const submitButton = document.querySelector('#submit');
+const statusBox = document.querySelector('#status');
+const output = document.querySelector('#output');
+const summary = document.querySelector('#summary');
+const csrfToken = () => document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+document.querySelector('#logout').addEventListener('click', async () => {
+  await fetch('/accounts/logout/', {method: 'POST', headers: {'X-CSRFToken': csrfToken()}});
+  location.reload();
+});
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+}
+
+const pause = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+
+async function waitForJob(jobId) {
+  while (true) {
+    const response = await fetch(`/jobs/${encodeURIComponent(jobId)}`);
+    const job = await response.json();
+    if (!response.ok) throw Error(job.detail || 'Could not read queued job');
+    if (job.status === 'finished') return job.result;
+    if (job.status === 'failed') throw Error(job.detail || 'Queued request failed');
+    statusBox.textContent = job.status === 'queued'
+      ? `Queued in Redis${job.position ? ` · position ${job.position}` : ''}. One job runs at a time.`
+      : 'Capture and extraction are running…';
+    await pause(1500);
+  }
+}
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  submitButton.disabled = true;
+  statusBox.textContent = 'Submitting to the Redis queue…';
+  output.className = 'empty';
+  output.textContent = 'Your request will run when the single demo worker is available.';
+  summary.textContent = '';
+  const payload = {
+    url: document.querySelector('#url').value,
+    duration_s: Number(document.querySelector('#duration').value),
+    min_rows: Number(document.querySelector('#min-rows').value),
+    min_cols: Number(document.querySelector('#min-cols').value),
+    price_only: document.querySelector('#price-only').checked
+  };
+  const schemaText = document.querySelector('#schema').value.trim();
+  try {
+    if (schemaText) {
+      payload.schema = JSON.parse(schemaText);
+      payload.api_key = document.querySelector('#api-key').value || null;
+      payload.base_url = document.querySelector('#base-url').value;
+      payload.model = document.querySelector('#model').value;
+    }
+    const response = await fetch('/extract', {
+      method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken()}, body: JSON.stringify(payload)
+    });
+    let data = await response.json();
+    if (!response.ok) throw Error(data.detail || 'Could not queue request');
+    statusBox.textContent = `Queued request ${data.job_id}.`;
+    data = await waitForJob(data.job_id);
+    statusBox.textContent = `Captured ${data.capture.mutation_count.toLocaleString()} mutations and ${data.capture.event_count.toLocaleString()} events in ${data.capture.duration_s}s.`;
+    summary.textContent = `${data.tables_returned} table(s) · ${data.total_candidates} candidates`;
+    render(data);
+  } catch (error) {
+    statusBox.textContent = '';
+    output.className = 'empty';
+    output.textContent = error.message;
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
+function render(data) {
+  if (!data.tables.length) {
+    output.className = 'empty';
+    output.textContent = 'No tables matched. Try a longer capture or lower row/column minimums.';
+    return;
+  }
+  output.className = '';
+  const cards = data.tables.map((table, index) => {
+    const columns = table.columns || [];
+    const rows = table.rows || [];
+    return `<article class="table-card">
+      <div class="table-head">
+        <strong>${escapeHtml(table.meta?.title || `Table ${index + 1}`)}</strong>
+        <span>${rows.length} rows · ${columns.length} columns · score ${escapeHtml(table.score)}</span>
+        <label><input class="include-table" type="checkbox" checked> Include</label>
+        <button class="download-csv" type="button" data-table-index="${index}">Download CSV</button>
+        <button class="fullscreen-table" type="button">Fullscreen</button>
+      </div>
+      <div class="table-scroll"><table>
+        <thead><tr>${columns.map(column => `<th>${escapeHtml(column.semantic_label || column.label || column.id)}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(row => `<tr>${columns.map(column => `<td>${escapeHtml(row[column.id])}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table></div>
+    </article>`;
+  }).join('');
+  const cleaned = data.cleaned
+    ? `<section class="cleaned"><h2>Schema-mapped rows <span class="tag">LLM</span></h2><pre>${escapeHtml(JSON.stringify(data.cleaned, null, 2))}</pre></section>`
+    : '';
+  output.innerHTML = `<div class="result-tools"><input id="row-search" type="search" placeholder="Search discovered rows…"><span class="hint">Toggle tables to include or hide them</span></div>${cards}${cleaned}`;
+  document.querySelector('#row-search').addEventListener('input', event => {
+    const query = event.target.value.toLocaleLowerCase();
+    document.querySelectorAll('.table-card tbody tr').forEach(row => {
+      row.hidden = !row.textContent.toLocaleLowerCase().includes(query);
+    });
+  });
+  document.querySelectorAll('.include-table').forEach(check => {
+    check.addEventListener('change', () => {
+      check.closest('.table-card').style.display = check.checked ? '' : 'none';
+    });
+  });
+  document.querySelectorAll('.fullscreen-table').forEach(fullscreenButton => {
+    fullscreenButton.addEventListener('click', async () => {
+      const card = fullscreenButton.closest('.table-card');
+      try {
+        if (document.fullscreenElement === card) await document.exitFullscreen();
+        else await card.requestFullscreen();
+      } catch (error) {
+        statusBox.textContent = `Fullscreen could not start: ${error.message}`;
+      }
+    });
+  });
+  document.querySelectorAll('.download-csv').forEach(downloadButton => {
+    downloadButton.addEventListener('click', () => {
+      const table = data.tables[Number(downloadButton.dataset.tableIndex)];
+      const columns = table.columns || [];
+      const rows = table.rows || [];
+      const csvCell = value => {
+        let text = value == null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
+        if (/^[\s\u0000-\u001f]*[=+@-]/.test(text)) text = `'${text}`;
+        return `"${text.replaceAll('"', '""')}"`;
+      };
+      const csv = [
+        columns.map(column => csvCell(column.semantic_label || column.label || column.id)).join(','),
+        ...rows.map(row => columns.map(column => csvCell(row[column.id])).join(','))
+      ].join('\r\n');
+      const blob = new Blob(['\ufeff', csv], {type: 'text/csv;charset=utf-8'});
+      const link = document.createElement('a');
+      const title = (table.meta?.title || `table-${Number(downloadButton.dataset.tableIndex) + 1}`)
+        .replace(/[^\p{L}\p{N}._-]+/gu, '-').replace(/^-+|-+$/g, '') || 'table';
+      link.href = URL.createObjectURL(blob);
+      link.download = `${title}.csv`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+  });
+}
+
+document.addEventListener('fullscreenchange', () => {
+  document.querySelectorAll('.fullscreen-table').forEach(button => {
+    button.textContent = document.fullscreenElement === button.closest('.table-card')
+      ? 'Exit fullscreen' : 'Fullscreen';
+  });
+});
+</script></body></html>

@@ -122,7 +122,11 @@ class Recorder:
 
     def capture(self) -> dict:
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=self.config.headless)
+            browser = (
+                p.chromium.connect_over_cdp(self.config.browser_cdp_url)
+                if self.config.browser_cdp_url
+                else p.chromium.launch(headless=self.config.headless)
+            )
             try:
                 page = browser.new_page(viewport=self.config.viewport)
 

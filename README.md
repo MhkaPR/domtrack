@@ -100,6 +100,62 @@ pip install 'domtrack[api]'
 python -m domtrack serve            # http://127.0.0.1:8000  (docs at /docs)
 ```
 
+### Interactive demo server
+
+Run Redis, then start one demo worker and the web server. Requests are accepted
+into a Redis list and processed one at a time by a worker using `redis-py`. The browser demo lets you enter
+a page URL, explore discovered tables, search rows, filter price-bearing data,
+and open each table in fullscreen. LLM cleaning accepts an OpenAI-compatible
+BYOK key plus a JSON Schema for each output row. Authentication, sessions,
+password hashing, CSRF protection, and account management use Django's built-in
+auth and admin apps. There is no signup flow; an admin creates accounts from
+the Django admin at `/admin/`. The SQLite database defaults to
+`.domtrack-demo/db.sqlite3`.
+
+```bash
+pip install 'domtrack[demo]'
+redis-server                          # start Redis in its own terminal
+export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+python domtrack/demo/manage.py migrate
+python domtrack/demo/manage.py createsuperuser
+python domtrack/demo/manage.py runserver 127.0.0.1:8501
+# In another terminal, set DOMTRACK_REDIS_URL and start domtrack-demo-worker.
+```
+
+The demo captures for 15 seconds by default (up to 120 seconds). Price filters
+use values from the discovered price column. When LLM cleaning is enabled, its
+BYOK key is held in Redis with the queued job until it runs; job data expires
+one hour after completion.
+
+#### Docker Compose demo
+
+`demo/Dockerfile` and `demo/compose.yml` run the demo server and its
+single worker with a dedicated Redis instance. Both containers join the
+existing external `shared_net` only to reach the Browserless Chromium service
+at the `browser` network alias. The external network must already exist, and
+`BROWSER_TOKEN` must match the token configured for that Browserless service.
+Create `demo/.env` with `BROWSER_TOKEN` and a stable `DJANGO_SECRET_KEY`, then run:
+
+```bash
+docker compose -f demo/compose.yml up --build -d
+```
+
+Create the first admin with Django's standard command:
+
+```bash
+docker compose -f demo/compose.yml exec demo python domtrack/demo/manage.py createsuperuser
+```
+
+Open `http://127.0.0.1:8501` to sign in. Admins can add accounts in Django
+admin at `/admin/`; public signup is not installed. The SQLite database
+persists in the `domtrack_demo_data` volume. Set `DJANGO_COOKIE_SECURE=1` when
+serving through HTTPS. Set `DOMTRACK_DEMO_PORT` to change the local port, or
+`DOMTRACK_BROWSER_CDP_URL` to override the Browserless WebSocket URL.
+If the demo is served from a domain or another port, add its full origin (scheme
+and port when present) to `DJANGO_CSRF_TRUSTED_ORIGINS` and its hostname to
+`DJANGO_ALLOWED_HOSTS` in `demo/.env`, then recreate the demo container. For
+example: `DJANGO_CSRF_TRUSTED_ORIGINS=https://demo.example.com`.
+
 Endpoints mirror the CLI one-to-one:
 
 ```bash
