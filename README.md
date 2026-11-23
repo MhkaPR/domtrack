@@ -12,8 +12,7 @@ that only exists after a slider moved. No browser needed for the extraction step
 domtrack has below link for Demo:
 https://domtrack.mhkapr.ir
 
-but it needs to login;
-for testing, send a email with `mhkaprogramer@gmail.com` or a message in my LinkedIn: https://www.linkedin.com/in/mhkapr/
+But it requires a login. For testing, email me at mhkaprogramer@gmail.com or send me a message on LinkedIn: https://www.linkedin.com/in/mhkapr/
 
 ### 🚀 Install
 
