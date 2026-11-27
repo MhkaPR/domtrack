@@ -9,8 +9,10 @@ folded back into HTML at any millisecond, diffed against another capture, and �
 usefully — mined for tabular data, even when the "table" is a grid of nested <div>s
 that only exists after a slider moved. No browser needed for the extraction step.
 
-https://img.shields.io/badge/python-3.10%2B-blue
-https://img.shields.io/badge/license-MIT-green
+domtrack has below link for Demo:
+https://domtrack.mhkapr.ir
+
+But it requires a login. For testing, email me at mhkaprogramer@gmail.com or send me a message on LinkedIn: https://www.linkedin.com/in/mhkapr/
 
 > **📊 Table discovery quality audit:** see
 > [`discovery_audit.md`](discovery_audit.md) for a manual, LLM-based evaluation
