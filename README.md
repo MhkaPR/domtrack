@@ -12,6 +12,12 @@ that only exists after a slider moved. No browser needed for the extraction step
 https://img.shields.io/badge/python-3.10%2B-blue
 https://img.shields.io/badge/license-MIT-green
 
+> **📊 Table discovery quality audit:** see
+> [`discovery_audit.md`](discovery_audit.md) for a manual, LLM-based evaluation
+> of the extraction algorithm across 28 real traces — table recall,
+> transposition, column purity, splitting, over-merging, and row completeness,
+> plus the reasons some tables are not extracted well.
+
 ---
 
 ### 🚀 Install
@@ -279,6 +285,11 @@ What people actually use it for
   noisy HTML for the model to re-parse.
 · QA on data grids — assert that a results table's structure didn't change between
   releases, using the diff + discovery pair.
+
+**How well does it actually work?** A manual, LLM-based audit of the algorithm
+across 28 real traces — table recall, transposition, column purity, splitting,
+over-merging, and row completeness, plus the reasons some tables are still
+missed — is in [`discovery_audit.md`](discovery_audit.md).
 
 ---
 

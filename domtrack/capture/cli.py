@@ -23,6 +23,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="Run headless (requires --duration)")
     p.add_argument("--duration", type=float, default=None,
                    help="Seconds to record before stopping (default: interactive pause)")
+    p.add_argument("--settle", type=float, default=0,
+                   help="Seconds to wait after installing capture observers")
     p.add_argument("--timeout", type=int, default=360_000,
                    help="Navigation timeout in ms (default: 360000)")
     p.add_argument("--max-text", type=int, default=500)
@@ -64,6 +66,7 @@ def main(argv: list[str] | None = None) -> int:
         capture_events=not args.no_events,
         scroll_throttle_ms=args.scroll_throttle_ms,
         duration_ms=duration_ms,
+        settle_ms=int(args.settle * 1000),
         output_dir=args.output_dir,
     )
 

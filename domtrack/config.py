@@ -36,6 +36,7 @@ class TracerConfig:
 
     # Recording mode
     duration_ms: int | None = None
+    settle_ms: int = 0
 
     output_dir: str = ".files"
 

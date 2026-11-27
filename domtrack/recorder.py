@@ -144,6 +144,9 @@ class Recorder:
 
                 self._install_capture(page)
 
+                if self.config.settle_ms > 0:
+                    page.wait_for_timeout(self.config.settle_ms)
+
                 self._wait_for_user(page)
 
                 payload = self.session.collect(page)
